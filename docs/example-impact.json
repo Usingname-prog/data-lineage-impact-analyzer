@@ -1,0 +1,196 @@
+{
+  "summary": {
+    "breaking_changes": 3,
+    "risks": 1,
+    "informational_changes": 2,
+    "affected_columns": 10,
+    "affected_models": [
+      "model.carrier_daily",
+      "model.shipment_base"
+    ],
+    "affected_dashboards": [
+      "dashboard.capacity",
+      "dashboard.operations"
+    ]
+  },
+  "changes": [
+    {
+      "column": "raw.products.category",
+      "kind": "nullability_tightened",
+      "severity": "info",
+      "before": {
+        "type": "text",
+        "nullable": true
+      },
+      "after": {
+        "type": "text",
+        "nullable": false
+      },
+      "downstream": []
+    },
+    {
+      "column": "raw.products.temperature_class",
+      "kind": "added",
+      "severity": "info",
+      "before": null,
+      "after": {
+        "type": "text",
+        "nullable": true
+      },
+      "downstream": []
+    },
+    {
+      "column": "raw.shipments.carrier_code",
+      "kind": "nullability_relaxed",
+      "severity": "risk",
+      "before": {
+        "type": "text",
+        "nullable": false
+      },
+      "after": {
+        "type": "text",
+        "nullable": true
+      },
+      "downstream": [
+        {
+          "column": "dashboard.operations.carrier_label",
+          "dataset": "dashboard.operations",
+          "kind": "dashboard",
+          "path": [
+            "raw.shipments.carrier_code",
+            "model.shipment_base.carrier_code",
+            "model.carrier_daily.carrier",
+            "dashboard.operations.carrier_label"
+          ]
+        },
+        {
+          "column": "model.carrier_daily.carrier",
+          "dataset": "model.carrier_daily",
+          "kind": "model",
+          "path": [
+            "raw.shipments.carrier_code",
+            "model.shipment_base.carrier_code",
+            "model.carrier_daily.carrier"
+          ]
+        },
+        {
+          "column": "model.shipment_base.carrier_code",
+          "dataset": "model.shipment_base",
+          "kind": "model",
+          "path": [
+            "raw.shipments.carrier_code",
+            "model.shipment_base.carrier_code"
+          ]
+        }
+      ]
+    },
+    {
+      "column": "raw.shipments.legacy_batch",
+      "kind": "removed",
+      "severity": "breaking",
+      "before": {
+        "type": "text",
+        "nullable": true
+      },
+      "after": null,
+      "downstream": []
+    },
+    {
+      "column": "raw.shipments.promised_at",
+      "kind": "removed",
+      "severity": "breaking",
+      "before": {
+        "type": "timestamp",
+        "nullable": false
+      },
+      "after": null,
+      "downstream": [
+        {
+          "column": "dashboard.operations.late_share",
+          "dataset": "dashboard.operations",
+          "kind": "dashboard",
+          "path": [
+            "raw.shipments.promised_at",
+            "model.shipment_base.delay_hours",
+            "model.carrier_daily.late_rate",
+            "dashboard.operations.late_share"
+          ]
+        },
+        {
+          "column": "model.carrier_daily.late_rate",
+          "dataset": "model.carrier_daily",
+          "kind": "model",
+          "path": [
+            "raw.shipments.promised_at",
+            "model.shipment_base.delay_hours",
+            "model.carrier_daily.late_rate"
+          ]
+        },
+        {
+          "column": "model.shipment_base.delay_hours",
+          "dataset": "model.shipment_base",
+          "kind": "model",
+          "path": [
+            "raw.shipments.promised_at",
+            "model.shipment_base.delay_hours"
+          ]
+        }
+      ]
+    },
+    {
+      "column": "raw.shipments.units",
+      "kind": "type_changed",
+      "severity": "breaking",
+      "before": {
+        "type": "integer",
+        "nullable": false
+      },
+      "after": {
+        "type": "decimal",
+        "nullable": false
+      },
+      "downstream": [
+        {
+          "column": "dashboard.capacity.throughput",
+          "dataset": "dashboard.capacity",
+          "kind": "dashboard",
+          "path": [
+            "raw.shipments.units",
+            "model.shipment_base.units",
+            "dashboard.capacity.throughput"
+          ]
+        },
+        {
+          "column": "dashboard.operations.units_chart",
+          "dataset": "dashboard.operations",
+          "kind": "dashboard",
+          "path": [
+            "raw.shipments.units",
+            "model.shipment_base.units",
+            "model.carrier_daily.volume",
+            "dashboard.operations.units_chart"
+          ]
+        },
+        {
+          "column": "model.carrier_daily.volume",
+          "dataset": "model.carrier_daily",
+          "kind": "model",
+          "path": [
+            "raw.shipments.units",
+            "model.shipment_base.units",
+            "model.carrier_daily.volume"
+          ]
+        },
+        {
+          "column": "model.shipment_base.units",
+          "dataset": "model.shipment_base",
+          "kind": "model",
+          "path": [
+            "raw.shipments.units",
+            "model.shipment_base.units"
+          ]
+        }
+      ]
+    }
+  ]
+}

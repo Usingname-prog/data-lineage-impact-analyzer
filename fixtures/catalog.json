@@ -1,0 +1,184 @@
+{
+  "datasets": [
+    {
+      "id": "raw.shipments",
+      "kind": "source",
+      "columns": [
+        {
+          "name": "shipment_id",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "promised_at",
+          "type": "timestamp",
+          "nullable": false
+        },
+        {
+          "name": "shipped_at",
+          "type": "timestamp",
+          "nullable": false
+        },
+        {
+          "name": "units",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "carrier_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "legacy_batch",
+          "type": "text",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "raw.products",
+      "kind": "source",
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "model.shipment_base",
+      "kind": "model",
+      "columns": [
+        {
+          "name": "shipment_id",
+          "type": "text",
+          "nullable": false,
+          "dependsOn": [
+            "raw.shipments.shipment_id"
+          ]
+        },
+        {
+          "name": "delay_hours",
+          "type": "decimal",
+          "nullable": false,
+          "dependsOn": [
+            "raw.shipments.promised_at",
+            "raw.shipments.shipped_at"
+          ]
+        },
+        {
+          "name": "units",
+          "type": "integer",
+          "nullable": false,
+          "dependsOn": [
+            "raw.shipments.units"
+          ]
+        },
+        {
+          "name": "carrier_code",
+          "type": "text",
+          "nullable": false,
+          "dependsOn": [
+            "raw.shipments.carrier_code"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "model.carrier_daily",
+      "kind": "model",
+      "columns": [
+        {
+          "name": "carrier",
+          "type": "text",
+          "nullable": false,
+          "dependsOn": [
+            "model.shipment_base.carrier_code"
+          ]
+        },
+        {
+          "name": "late_rate",
+          "type": "decimal",
+          "nullable": false,
+          "dependsOn": [
+            "model.shipment_base.delay_hours"
+          ]
+        },
+        {
+          "name": "volume",
+          "type": "integer",
+          "nullable": false,
+          "dependsOn": [
+            "model.shipment_base.units"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "model.product_mix",
+      "kind": "model",
+      "columns": [
+        {
+          "name": "category",
+          "type": "text",
+          "nullable": true,
+          "dependsOn": [
+            "raw.products.category"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dashboard.operations",
+      "kind": "dashboard",
+      "columns": [
+        {
+          "name": "late_share",
+          "type": "decimal",
+          "nullable": false,
+          "dependsOn": [
+            "model.carrier_daily.late_rate"
+          ]
+        },
+        {
+          "name": "units_chart",
+          "type": "integer",
+          "nullable": false,
+          "dependsOn": [
+            "model.carrier_daily.volume"
+          ]
+        },
+        {
+          "name": "carrier_label",
+          "type": "text",
+          "nullable": false,
+          "dependsOn": [
+            "model.carrier_daily.carrier"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dashboard.capacity",
+      "kind": "dashboard",
+      "columns": [
+        {
+          "name": "throughput",
+          "type": "integer",
+          "nullable": false,
+          "dependsOn": [
+            "model.shipment_base.units",
+            "model.carrier_daily.volume"
+          ]
+        }
+      ]
+    }
+  ]
+}

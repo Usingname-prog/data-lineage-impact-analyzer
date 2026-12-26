@@ -1,0 +1,49 @@
+{
+  "sources": [
+    {
+      "id": "raw.shipments",
+      "columns": [
+        {
+          "name": "shipment_id",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "shipped_at",
+          "type": "timestamp",
+          "nullable": false
+        },
+        {
+          "name": "units",
+          "type": "decimal",
+          "nullable": false
+        },
+        {
+          "name": "carrier_code",
+          "type": "text",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "id": "raw.products",
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "temperature_class",
+          "type": "text",
+          "nullable": true
+        }
+      ]
+    }
+  ]
+}
